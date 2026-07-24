@@ -1,0 +1,27 @@
+name: Deploy to Dokploy
+
+on:
+  push:
+    branches:
+      - main
+      - development
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dokploy-carbon-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.repository == 'madaxnmax/carbon_atlas'
+    runs-on: [self-hosted, Linux, X64, skyhook-dokploy]
+    timeout-minutes: 10
+    steps:
+      - name: Queue Carbon ERP and MES
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo /usr/local/sbin/skyhook-dokploy-dispatch \
+            "${GITHUB_REPOSITORY}" "${GITHUB_REF_NAME}" 0
